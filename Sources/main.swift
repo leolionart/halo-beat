@@ -18,6 +18,7 @@ do {
         let engine = Engine(mode: mode, cap: Int(option("--max") ?? (mode == .beat ? 10 : 8)))
         engine.rate = option("--rate") ?? 15
         engine.limit = option("--seconds") ?? .infinity
+        engine.drift = !args.contains("--no-drift")
         engine.log = args.contains("--log")
         try engine.run()
     default: print("Lệnh lạ: \(args[1]). Xem README.md."); exit(2)

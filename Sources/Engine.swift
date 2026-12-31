@@ -11,10 +11,12 @@ var stopping: sig_atomic_t = 0
 /// Giữ đèn trong lúc chạy và trả về như cũ khi dừng. Dùng chung cho menu bar và dòng lệnh.
 final class Engine {
     private let guardian = NSLock()
-    private var _mode: Mode, _cap: Int, stopped = false
+    private var _mode: Mode, _cap: Int, _drift = true, stopped = false
     var mode: Mode { get { guardian.withLock { _mode } } set { guardian.withLock { _mode = newValue } } }
     /// Nấc sáng cao nhất, 2...10. Đổi được khi đang chạy.
     var cap: Int { get { guardian.withLock { _cap } } set { guardian.withLock { _cap = min(10, max(2, newValue)) } } }
+    /// Tự chuyển màu vàng - trắng. Đổi được khi đang chạy.
+    var drift: Bool { get { guardian.withLock { _drift } } set { guardian.withLock { _drift = newValue } } }
     var rate = 15.0, limit = Double.infinity, log = false
     var say: (String) -> Void = { print($0) }
     /// Chế độ nhạc: true khi 5 giây đầu không nghe thấy gì, false khi đã nghe thấy.
@@ -99,9 +101,12 @@ final class Engine {
         say("Đèn đang theo nhạc (\(Int(audio.rate)) Hz).")
         halo.write(0xD7, original.power & 0xFF00 | 0x20)
         usleep(100_000)
-        let gap = 1 / min(16, max(1, rate)), colour = original.light & 0xFF00, start = Date()
+        let gap = 1 / min(16, max(1, rate)), start = Date()
         if begin == nil { begin = start }
         var pulse = Pulse(), lastWrite = 0.0, last = 0.0, warned = false
+        // Màu đi qua lại giữa vàng (1) và trắng lạnh (7), đổi nấc đúng nhịp bass, cách nhau ít nhất 2 giây.
+        let own = min(7, max(1, original.light >> 8))
+        var colour = own, sent = own, way = -1, turned = 0.0
         step = 0
         while !done, mode == .beat {
             let t = Date().timeIntervalSince(start), top = cap
@@ -111,8 +116,14 @@ final class Engine {
             mutex.unlock()
             pulse.decay(t - last); last = t
             beats.forEach { pulse.hit($0) }
+            if !drift { colour = own } else if t - turned >= 2, beats.contains(where: { if case .kick = $0 { return true } else { return false } }) {
+                if !(1...7).contains(colour + way) { way = -way }
+                colour += way; turned = t
+            }
             let next = pulse.step(bass: level, cap: top)
-            if next != step, t - lastWrite >= gap { halo.write(0xD9, colour | next); step = next; lastWrite = t }
+            if next != step || colour != sent, t - lastWrite >= gap {
+                halo.write(0xD9, colour << 8 | next); step = next; sent = colour; lastWrite = t
+            }
             if any == warned, any || t > 5 {
                 warned = !any; onSilence(warned)
                 if warned { say("Chưa nghe thấy gì: chưa phát nhạc, hoặc chưa cho phép ghi âm thanh hệ thống.") }
@@ -146,7 +157,7 @@ final class Engine {
             if let f = feed.failure { throw Failure("Mất hình màn hình: \(f)") }
             mutex.lock(); let copy = frame, any = frames > 0; mutex.unlock()
             guard any else { continue }
-            mood.maxStep = cap
+            mood.maxStep = cap; mood.drift = drift
             mood.feed(copy, stride: row, dt: dt)
             guard let c = mood.tick(dt: dt) else { continue }
             if c.light { halo.write(0xD9, mood.colour << 8 | mood.step); usleep(60_000) }

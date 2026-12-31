@@ -8,8 +8,10 @@ struct ScreenMood {
     static let width = 64, height = 36
     let neutral: Int
     var maxStep: Int
+    /// Hình trắng, xám hoặc đen thì màu đèn trôi chậm giữa vàng và trắng, một vòng 60 giây.
+    var drift = false
     private(set) var step: Int, colour: Int, ring: Int
-    private var luma = 0.0, warmth = 0.0, tilt = 0.0, started = false, ringAge = 0.0
+    private var luma = 0.0, warmth = 0.0, vivid = 0.0, clock = 0.0, tilt = 0.0, started = false, ringAge = 0.0
 
     init(neutral: Int, step: Int, ring: Int, maxStep: Int) {
         self.neutral = neutral; colour = neutral; self.step = step; self.ring = ring; self.maxStep = maxStep
@@ -18,32 +20,36 @@ struct ScreenMood {
     /// Ảnh BGRA 64x36. Chỉ tính phần viền, vì đèn nằm quanh mép màn.
     mutating func feed(_ p: UnsafePointer<UInt8>, stride: Int, dt: Double) {
         let w = Self.width, h = Self.height
-        var r = 0.0, g = 0.0, b = 0.0, n = 0.0, low = 0.0, lowN = 0.0, rest = 0.0, restN = 0.0
+        var r = 0.0, g = 0.0, b = 0.0, n = 0.0, low = 0.0, lowN = 0.0, rest = 0.0, restN = 0.0, hue = 0.0, sat = 0.0
         for y in 0..<h {
             for x in 0..<w where x < w / 5 || x >= w - w / 5 || y < h / 4 || y >= h - h / 4 {
                 let q = p + y * stride + x * 4
                 let bb = Double(q[0]), gg = Double(q[1]), rr = Double(q[2])
                 let l = (0.2126 * rr + 0.7152 * gg + 0.0722 * bb) / 255
+                // Điểm càng đậm màu càng có tiếng nói, để nền trắng không lấn hết màu.
+                let top = max(rr, gg, bb), s = (top - min(rr, gg, bb)) / 255
+                hue += s * (rr - bb) / max(1, top); sat += s
                 r += rr; g += gg; b += bb; n += 1
                 if y >= h - h / 4 { low += l; lowN += 1 } else { rest += l; restN += 1 }
             }
         }
         let l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / n / 255
-        let c = l > 0.03 ? (r - b) / (r + b + 1) : 0, d = low / lowN - rest / restN
+        let c = sat > 0 ? hue / sat : 0, v = min(1, sat / n / 0.15), d = low / lowN - rest / restN
         let k = started ? 1 - exp(-dt / 0.7) : 1, slow = started ? 1 - exp(-dt / 2) : 1
-        luma += (l - luma) * k; warmth += (c - warmth) * slow; tilt += (d - tilt) * slow
+        luma += (l - luma) * k; warmth += (c - warmth) * slow; vivid += (v - vivid) * slow; tilt += (d - tilt) * slow
         started = true
     }
 
     /// Trả về lệnh cần gửi, nil nếu giữ nguyên.
     mutating func tick(dt: Double) -> (ring: Bool, light: Bool)? {
-        ringAge += dt
+        ringAge += dt; clock += dt
         var turned = false
         // Nửa dưới sáng hơn hẳn thì bật cả cạnh dưới (360°); giữ ít nhất 5 giây để khỏi chập chờn.
         let want = tilt > 0.15 ? 2 : tilt < 0.05 ? 1 : ring
         if want != ring, ringAge >= 5 { ring = want; ringAge = 0; turned = true }
         let s = Self.toward(step, 1 + luma * Double(maxStep - 1), 1...maxStep)
-        let c = Self.toward(colour, Double(neutral) - 10 * warmth, 1...7)
+        let base = drift ? 3 + 2 * cos(2 * .pi * clock / 60) : Double(neutral)
+        let c = Self.toward(colour, base * (1 - vivid) + (4 - 4.5 * warmth) * vivid, 1...7)
         let changed = s != step || c != colour
         step = s; colour = c
         return turned || changed ? (turned, changed) : nil

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3 (2027-01-01)
+
+- Đèn tự chuyển màu vàng – trắng: trôi chậm khi màn toàn trắng, xám; ở chế độ nhạc thì đổi nấc theo nhịp bass. Tắt được trong menu hoặc bằng `--no-drift`.
+- Chế độ màn hình bám màu tốt hơn: mảng màu đậm không còn bị nền trắng lấn át.
+- Mỗi mục trong menu có icon riêng.
+
 ## 0.2 (2026-12-31)
 
 - App menu bar: bật tắt, chọn chế độ, chỉnh độ sáng tối đa khi đang chạy.

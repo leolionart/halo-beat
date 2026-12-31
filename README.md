@@ -2,8 +2,8 @@
 
 Điều khiển đèn MoonHalo của màn BenQ RD320U. App nằm trên thanh menu bar, kèm lệnh `./halo` cho Terminal. Có hai chế độ:
 
-- **Theo màn hình** (mặc định): viền màn sáng thì đèn sáng, hình ấm hay lạnh thì đèn ấm hay lạnh theo, phần dưới sáng hơn hẳn thì bật vòng 360°. Đổi chậm từng nấc.
-- **Theo nhạc** (`beat`): nháy theo bass và nhịp trống Mac đang phát.
+- **Theo màn hình** (mặc định): viền màn sáng thì đèn sáng, hình ấm hay lạnh thì đèn ấm hay lạnh theo, phần dưới sáng hơn hẳn thì bật vòng 360°. Màn toàn trắng, xám thì màu đèn trôi chậm giữa vàng và trắng. Đổi chậm từng nấc.
+- **Theo nhạc** (`beat`): nháy theo bass và nhịp trống Mac đang phát, màu đi dần qua lại từ vàng tới trắng lạnh.
 
 ## Build
 
@@ -29,6 +29,7 @@ Sau khi build, mở `build/HaloBeat.app`. App không có ở Dock, chỉ có bi�
 
 - **Bật đèn / Tắt đèn**: tắt thì đèn về như trước khi bật.
 - **Theo màn hình / Theo nhạc**: đổi được khi đèn đang chạy.
+- **Tự chuyển màu vàng – trắng**: bỏ chọn thì đèn giữ màu sẵn có, chỉ đổi khi hình trên màn có màu.
 - **Độ sáng tối đa**: từ nấc 2 tới 10, áp dụng cho cả hai chế độ.
 
 App nhớ lựa chọn cho lần mở sau, tự trả đèn khi màn ngủ và chạy lại khi màn thức.
@@ -38,6 +39,7 @@ App nhớ lựa chọn cho lần mở sau, tự trả đèn khi màn ngủ và c
 ```bash
 ./halo                # theo màn hình; Ctrl+C để dừng, đèn tự về như cũ
 ./halo --max 5        # giới hạn độ sáng ở nấc 5 (mặc định 8, chế độ nhạc 10)
+./halo --no-drift     # không tự chuyển màu vàng – trắng, dùng được cho cả hai chế độ
 ./halo --log          # in ra mỗi lần đèn đổi
 ./halo beat           # theo nhạc
 ./halo beat --rate 8  # tối đa 8 lệnh/giây (mặc định 15, tối đa 16)

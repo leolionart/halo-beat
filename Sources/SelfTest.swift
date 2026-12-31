@@ -76,6 +76,18 @@ private func moodTest() -> Bool {
     expect("màn đen: sáng \(black.0.step), màn trắng: sáng \(white.0.step)", black.0.step == 1 && white.0.step == 8)
     expect("hình ấm: màu \(warm.0.colour), trắng: \(white.0.colour), hình lạnh: \(cool.0.colour)", warm.0.colour < 5 && white.0.colour == 5 && cool.0.colour > 5)
     expect("dưới sáng: vòng 360°, trên sáng: vòng 270°", bottom.0.ring == 2 && top.0.ring == 1)
+    // Trang trắng, có một góc màu cam: màu vẫn phải kéo đèn về phía ấm.
+    let accent = settle { x, _ in x < 13 ? (240, 140, 40) : (255, 255, 255) }
+    expect("trang trắng có mảng cam: màu \(accent.0.colour)", accent.0.colour <= 3)
+    let page = [UInt8](repeating: 255, count: 64 * 36 * 4)
+    var flow = ScreenMood(neutral: 5, step: 1, ring: 1, maxStep: 8), seen = Set<Int>(), gentle = true, moves = 0
+    flow.drift = true
+    for _ in 0..<600 {
+        let old = flow.colour
+        flow.feed(page, stride: 256, dt: 0.2); _ = flow.tick(dt: 0.2)
+        seen.insert(flow.colour); gentle = gentle && abs(flow.colour - old) <= 1; moves += flow.colour == old ? 0 : 1
+    }
+    expect("tự chuyển màu trên trang trắng: nấc \(seen.sorted()), \(moves) lần trong 120 giây", seen == Set(1...5) && gentle && moves <= 18)
     var capped = white.0; capped.maxStep = 4
     for _ in 0..<10 { _ = capped.tick(dt: 0.2) }
     var pulse = Pulse(); pulse.hit(.kick(1))

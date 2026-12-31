@@ -49,6 +49,11 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
         set { defaults.set(newValue, forKey: "max"); engine?.cap = newValue }
     }
 
+    private var drift: Bool {
+        get { defaults.object(forKey: "drift") == nil || defaults.bool(forKey: "drift") }
+        set { defaults.set(newValue, forKey: "drift"); engine?.drift = newValue }
+    }
+
     func applicationDidFinishLaunching(_ n: Notification) {
         let menu = NSMenu(); menu.delegate = self; menu.autoenablesItems = false
         item.menu = menu
@@ -79,6 +84,7 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard engine == nil, !asleep else { return }
         message = nil; needsPermission = false
         let e = Engine(mode: mode, cap: cap)
+        e.drift = drift
         engine = e
         e.onSilence = { [weak self] silent in
             DispatchQueue.main.async {
@@ -116,27 +122,32 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        func add(_ title: String, _ action: Selector?, checked: Bool = false, key: String = "") {
+        func add(_ title: String, _ symbol: String, _ action: Selector?, checked: Bool = false, key: String = "") {
             let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
             i.target = self; i.state = checked ? .on : .off; i.isEnabled = action != nil
+            i.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             menu.addItem(i)
         }
-        add(on ? "Tắt đèn" : "Bật đèn", #selector(toggle))
-        if let message { add(message, nil) }
-        if needsPermission { add("Mở cài đặt quyền…", #selector(openPermissions)) }
+        add(on ? "Tắt đèn" : "Bật đèn", on ? "lightbulb.slash" : "lightbulb", #selector(toggle))
+        if let message { add(message, "exclamationmark.triangle", nil) }
+        if needsPermission { add("Mở cài đặt quyền…", "gearshape", #selector(openPermissions)) }
         menu.addItem(.separator())
-        add("Theo màn hình", #selector(useScreen), checked: mode == .screen)
-        add("Theo nhạc", #selector(useBeat), checked: mode == .beat)
+        add("Theo màn hình", "display", #selector(useScreen), checked: mode == .screen)
+        add("Theo nhạc", "music.note", #selector(useBeat), checked: mode == .beat)
         menu.addItem(.separator())
+        add("Tự chuyển màu vàng – trắng", "paintpalette", #selector(toggleDrift), checked: drift)
         let s = NSMenuItem(); s.view = sliderView; menu.addItem(s)
         slider.integerValue = cap; showCap()
         menu.addItem(.separator())
-        add("Thoát HaloBeat", #selector(quit), key: "q")
+        add("Thoát HaloBeat", "rectangle.portrait.and.arrow.right", #selector(quit), key: "q")
     }
 
     private func makeSliderView() -> NSView {
         let v = NSView(frame: NSRect(x: 0, y: 0, width: 240, height: 50))
-        sliderLabel.frame = NSRect(x: 14, y: 28, width: 212, height: 17)
+        let sun = NSImageView(frame: NSRect(x: 14, y: 28, width: 18, height: 17))
+        sun.image = NSImage(systemSymbolName: "sun.max", accessibilityDescription: nil)
+        v.addSubview(sun)
+        sliderLabel.frame = NSRect(x: 38, y: 28, width: 188, height: 17)
         sliderLabel.font = .menuFont(ofSize: 0)
         slider.frame = NSRect(x: 14, y: 4, width: 212, height: 22)
         slider.numberOfTickMarks = 9; slider.allowsTickMarkValuesOnly = true
@@ -155,6 +166,7 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func useScreen() { pick(.screen) }
     @objc private func useBeat() { pick(.beat) }
     private func pick(_ m: Mode) { message = nil; needsPermission = false; mode = m }
+    @objc private func toggleDrift() { drift.toggle() }
     @objc private func slide() { if slider.integerValue != cap { cap = slider.integerValue; showCap() } }
     @objc private func openPermissions() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
