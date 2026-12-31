@@ -3,7 +3,7 @@
 Điều khiển đèn MoonHalo của màn BenQ RD320U. App nằm trên thanh menu bar, kèm lệnh `./halo` cho Terminal. Có hai chế độ:
 
 - **Theo màn hình** (mặc định): viền màn sáng thì đèn sáng, hình ấm hay lạnh thì đèn ấm hay lạnh theo, phần dưới sáng hơn hẳn thì bật vòng 360°. Màn toàn trắng, xám thì màu đèn trôi chậm giữa vàng và trắng. Đổi chậm từng nấc.
-- **Theo nhạc** (`beat`): tiếng to thì đèn sáng dần, tiếng nhỏ thì dịu dần, so với âm lượng mấy phút gần đây. Màu trôi ngẫu nhiên giữa vàng và trắng theo thời gian. Không nháy theo nhịp.
+- **Theo nhạc** (`beat`): tiếng to thì đèn sáng dần, tiếng nhỏ thì dịu dần, so với âm lượng mấy phút gần đây. Màu trôi ngẫu nhiên giữa vàng và trắng theo thời gian. Đèn bắt đầu đổi trong khoảng 1 giây, từng nấc, không nháy theo nhịp.
 
 ## Build
 

@@ -135,7 +135,7 @@ final class Engine {
             power = 0; count = 0
             mutex.unlock()
             let g = mood.goal(dt: t - last, rms: rms, cap: cap, drift: drift)
-            apply(g.light, g.tone, dt: t - last)
+            apply(g.light, g.tone, dt: t - last, pause: Glide.quick)
             last = t
             if any == warned, any || t > 5 {
                 warned = !any; onSilence(warned)

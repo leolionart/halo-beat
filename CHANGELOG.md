@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5 (2027-01-01)
+
+- Chế độ nhạc phản ứng nhanh hơn: độ sáng bắt đầu đổi trong khoảng 1 giây khi tiếng to lên hoặc nhỏ đi, vẫn từng nấc.
+
 ## 0.4 (2027-01-01)
 
 - Chế độ nhạc không còn chớp theo nhịp: độ sáng lên xuống chậm theo âm lượng to nhỏ, màu trôi ngẫu nhiên theo thời gian.

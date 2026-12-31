@@ -46,21 +46,23 @@ func selfTest() -> Bool {
 
     // Nhạc to 60 giây, nhỏ 60 giây, to lại, rồi im. Thử cả khi âm lượng chung rất nhỏ.
     for gain in [0.3, 0.01] {
-        var m = MusicMood(own: 5, tone: 5), lamp = Glide(step: 1, colour: 5), last = -9.0, soft = true, marks: [Int] = []
+        var m = MusicMood(own: 5, tone: 5), lamp = Glide(step: 1, colour: 5), last = -9.0, soft = true, first = 0.0, full = 0.0, marks: [Int] = []
         for i in 1...2400 {
             let t = Double(i) / 10, part = Int((t - 0.05) / 60)
             // Nhịp trống 120 BPM: tiếng giật liên tục nhưng đèn phải đứng yên.
             let kick = i % 5 == 0 ? 1.6 : 0.9
             let g = m.goal(dt: 0.1, rms: gain * [1, 0.25, 1, 0][part] * kick, cap: 8, drift: false), old = lamp
-            if lamp.move(dt: 0.1, light: g.light, tone: g.tone) {
-                soft = soft && abs(lamp.step - old.step) + abs(lamp.colour - old.colour) == 1 && t - last >= Glide.pause - 0.01
+            if lamp.move(dt: 0.1, light: g.light, tone: g.tone, pause: Glide.quick) {
+                if t > 120, first == 0 { first = t - 120 }
+                if t > 120, full == 0, lamp.step >= 7 { full = t - 120 }
+                soft = soft && abs(lamp.step - old.step) + abs(lamp.colour - old.colour) == 1 && t - last >= Glide.quick - 0.01
                 last = t
                 if t.truncatingRemainder(dividingBy: 60) > 40 { soft = false }
             }
             if i % 600 == 0 { marks.append(lamp.step) }
         }
-        expect("âm lượng \(gain): to, nhỏ, to, im thì sáng \(marks), không giật theo trống",
-               soft && marks[0] >= 7 && marks[1] <= 4 && marks[2] >= 7 && marks[3] == 1 && lamp.colour == 5)
+        expect("âm lượng \(gain): to, nhỏ, to, im thì sáng \(marks), không giật theo trống; tiếng to lên thì đổi sau \(String(format: "%.1f", first)) giây, sáng hẳn sau \(String(format: "%.1f", full)) giây",
+               soft && first <= 1 && full <= 5 && marks[0] >= 7 && marks[1] <= 4 && marks[2] >= 7 && marks[3] == 1 && lamp.colour == 5)
     }
     var wander = MusicMood(own: 5, tone: 5), tint = Glide(step: 4, colour: 5), tints = Set<Int>(), shifts = 0
     for _ in 0..<12000 {
