@@ -108,7 +108,7 @@ private final class MenuBar: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else if on { start() }
         refresh()
     }
-    @objc private func sleep() { asleep = true; engine?.stop() }
+    @objc private func sleep() { asleep = true; engine?.stop(fast: true) }
     @objc private func wake() {
         // Màn cần vài giây mới nhận lệnh DDC sau khi thức.
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.asleep = false; if self.on { self.start() }; self.refresh() }

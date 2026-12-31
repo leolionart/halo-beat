@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4 (2027-01-01)
+
+- Chế độ nhạc không còn chớp theo nhịp: độ sáng lên xuống chậm theo âm lượng to nhỏ, màu trôi ngẫu nhiên theo thời gian.
+- Bật, tắt, đổi chế độ, đổi độ sáng tối đa và đổi vòng 270°/360° đều đi từ từ từng nấc, không nhảy.
+- Sau khi tắt, đèn ở lại nấc sáng 1 thay vì mức cũ, để lần bật sau lên êm.
+- Bỏ tùy chọn `--rate`.
+
 ## 0.3 (2027-01-01)
 
 - Đèn tự chuyển màu vàng – trắng: trôi chậm khi màn toàn trắng, xám; ở chế độ nhạc thì đổi nấc theo nhịp bass. Tắt được trong menu hoặc bằng `--no-drift`.

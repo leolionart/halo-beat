@@ -3,18 +3,18 @@ import CoreMedia
 import Foundation
 import ScreenCaptureKit
 
-/// Đổi hình trên màn thành độ sáng, nhiệt màu và vòng sáng. Mỗi lần chỉ đổi một nấc để đèn chuyển êm.
+/// Đổi hình trên màn thành độ sáng, nhiệt màu và vòng sáng mong muốn.
 struct ScreenMood {
     static let width = 64, height = 36
     let neutral: Int
     var maxStep: Int
     /// Hình trắng, xám hoặc đen thì màu đèn trôi chậm giữa vàng và trắng, một vòng 60 giây.
     var drift = false
-    private(set) var step: Int, colour: Int, ring: Int
+    private(set) var ring: Int
     private var luma = 0.0, warmth = 0.0, vivid = 0.0, clock = 0.0, tilt = 0.0, started = false, ringAge = 0.0
 
-    init(neutral: Int, step: Int, ring: Int, maxStep: Int) {
-        self.neutral = neutral; colour = neutral; self.step = step; self.ring = ring; self.maxStep = maxStep
+    init(neutral: Int, ring: Int, maxStep: Int) {
+        self.neutral = neutral; self.ring = ring; self.maxStep = maxStep
     }
 
     /// Ảnh BGRA 64x36. Chỉ tính phần viền, vì đèn nằm quanh mép màn.
@@ -35,28 +35,23 @@ struct ScreenMood {
         }
         let l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / n / 255
         let c = sat > 0 ? hue / sat : 0, v = min(1, sat / n / 0.15), d = low / lowN - rest / restN
-        let k = started ? 1 - exp(-dt / 0.7) : 1, slow = started ? 1 - exp(-dt / 2) : 1
-        luma += (l - luma) * k; warmth += (c - warmth) * slow; vivid += (v - vivid) * slow; tilt += (d - tilt) * slow
+        let k = started ? 1 - exp(-dt / 2) : 1
+        luma += (l - luma) * k; warmth += (c - warmth) * k; vivid += (v - vivid) * k; tilt += (d - tilt) * k
         started = true
     }
 
-    /// Trả về lệnh cần gửi, nil nếu giữ nguyên.
-    mutating func tick(dt: Double) -> (ring: Bool, light: Bool)? {
+    /// Đích cho `Glide`. `turn` là true khi cần đổi vòng sáng ngay lúc này.
+    mutating func goal(dt: Double, step: Int) -> (light: Double, tone: Double, turn: Bool) {
         ringAge += dt; clock += dt
-        var turned = false
-        // Nửa dưới sáng hơn hẳn thì bật cả cạnh dưới (360°); giữ ít nhất 5 giây để khỏi chập chờn.
+        var light = 1 + luma * Double(maxStep - 1), turn = false
+        // Nửa dưới sáng hơn hẳn thì bật cả cạnh dưới (360°); giữ ít nhất 30 giây để khỏi chập chờn.
+        // Đèn dịu xuống nấc 1 rồi mới đổi vòng, để cạnh dưới không bật tắt đột ngột.
         let want = tilt > 0.15 ? 2 : tilt < 0.05 ? 1 : ring
-        if want != ring, ringAge >= 5 { ring = want; ringAge = 0; turned = true }
-        let s = Self.toward(step, 1 + luma * Double(maxStep - 1), 1...maxStep)
+        if want != ring, ringAge >= 30 {
+            if step == 1 { ring = want; ringAge = 0; turn = true } else { light = 1 }
+        }
         let base = drift ? 3 + 2 * cos(2 * .pi * clock / 60) : Double(neutral)
-        let c = Self.toward(colour, base * (1 - vivid) + (4 - 4.5 * warmth) * vivid, 1...7)
-        let changed = s != step || c != colour
-        step = s; colour = c
-        return turned || changed ? (turned, changed) : nil
-    }
-    private static func toward(_ now: Int, _ goal: Double, _ range: ClosedRange<Int>) -> Int {
-        let g = min(Double(range.upperBound), max(Double(range.lowerBound), goal)), diff = g - Double(now)
-        return abs(diff) < 0.65 ? min(range.upperBound, max(range.lowerBound, now)) : now + (diff > 0 ? 1 : -1)
+        return (light, base * (1 - vivid) + (4 - 4.5 * warmth) * vivid, turn)
     }
 }
 

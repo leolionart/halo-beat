@@ -1,10 +1,10 @@
 #!/bin/bash
-# ./halo [--max N] [--log] | ./halo beat [--rate N] | ./halo restore | ./halo selftest
+# ./halo [--max N] [--log] | ./halo beat [--max N] | ./halo restore | ./halo selftest
 set -uo pipefail
 cd "$(dirname "$0")"
 BIN=build/HaloBeat.app/Contents/MacOS/halo-beat
 [ -x "$BIN" ] || ./build.sh || exit 1
-case "${1:-}" in selftest|restore|synth) exec "$BIN" "$@";; esac
+case "${1:-}" in selftest|restore) exec "$BIN" "$@";; esac
 case "${1:-}" in beat|screen) ;; *) set -- screen "$@";; esac
 # Mở qua `open` để quyền âm thanh thuộc về HaloBeat, không thuộc về Terminal.
 LOG=$(mktemp -t halo-beat)

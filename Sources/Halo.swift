@@ -9,7 +9,10 @@ private func IOAVServiceReadI2C(_ s: CFTypeRef, _ chip: UInt32, _ off: UInt32, _
 @_silgen_name("IOAVServiceWriteI2C")
 private func IOAVServiceWriteI2C(_ s: CFTypeRef, _ chip: UInt32, _ off: UInt32, _ buf: UnsafeMutableRawPointer, _ n: UInt32) -> IOReturn
 
-struct HaloState: Codable, Equatable { var power: Int; var light: Int }
+struct HaloState: Codable, Equatable {
+    var power: Int, light: Int
+    var off: Bool { power & 0xFF == 0x10 }
+}
 
 /// Đèn MoonHalo. D7: byte cao = vòng sáng, byte thấp = 0x10 tắt / 0x20 bật.
 /// D9: byte cao = nhiệt màu 1-7, byte thấp = độ sáng 1-10.
@@ -63,12 +66,13 @@ final class Halo {
         return HaloState(power: p.cur, light: l.cur)
     }
 
+    /// Đèn vốn tắt thì để lại ở nấc 1: màn bỏ qua lệnh sáng khi đèn tắt, còn trả mức cũ trước khi tắt thì đèn lóe lên.
     func restore(_ s: HaloState) -> Bool {
         for _ in 0..<5 {
-            usleep(100_000); write(0xD9, s.light)
+            usleep(100_000); write(0xD9, s.off ? s.light & 0xFF00 | 1 : s.light)
             usleep(150_000); write(0xD7, s.power)
             usleep(300_000)
-            if state() == s { return true }
+            if let now = state(), now.power == s.power, s.off || now.light == s.light { return true }
         }
         return false
     }

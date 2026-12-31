@@ -4,9 +4,10 @@ App menu bar và CLI Swift điều khiển đèn MoonHalo theo màn hình hoặc
 
 - `Sources/Halo.swift`: DDC/CI qua IOAVService (API riêng của Apple).
 - `Sources/SystemAudio.swift`: Core Audio process tap.
-- `Sources/BeatDetector.swift`: bắt nhịp và đổi thành nấc sáng.
+- `Sources/MusicMood.swift`: âm lượng thành độ sáng, màu ngẫu nhiên.
 - `Sources/ScreenMood.swift`: lấy hình thu nhỏ (ScreenCaptureKit) và đổi thành sáng, màu, vòng.
-- `Sources/SelfTest.swift`: nhạc, hình mẫu và kiểm tra.
+- `Sources/Glide.swift`: đổi sáng và màu từng nấc.
+- `Sources/SelfTest.swift`: âm lượng, hình mẫu và kiểm tra.
 - `Sources/Engine.swift`: vòng lặp chính, giữ và trả trạng thái đèn; menu bar và CLI dùng chung.
 - `Sources/MenuBar.swift`: giao diện. `Sources/main.swift`: không có tham số thì mở menu bar, có thì chạy lệnh.
 - `scripts/make-icon.swift`: vẽ lại `Resources/AppIcon.icns`.
@@ -19,6 +20,8 @@ App menu bar và CLI Swift điều khiển đèn MoonHalo theo màn hình hoặc
 - App phải mở qua `open` (script `halo` đã làm) để quyền âm thanh và màn hình thuộc về HaloBeat. Thiếu quyền âm thanh thì chỉ nhận toàn số 0, không báo lỗi.
 - Trong `MenuBar.swift`, báo xong từ luồng nền phải qua `onMain`, không dùng `DispatchQueue.main`: hàng đợi đó có thể bị lệnh thoát chiếm và app treo.
 - Ký bằng chứng chỉ "HomeMonitor Development" trong keychain để quyền giữ qua các lần build. Đừng ký ad-hoc: mỗi lần build macOS sẽ coi là app khác và từ chối quyền đã cấp.
+- Đèn không được nhảy: mọi thay đổi sáng và màu, kể cả bật, tắt, đổi chế độ, đều qua `Glide` (`Sources/Glide.swift`), mỗi lần một nấc. Đổi vòng chỉ làm ở nấc 1. Chế độ nhạc không bắt nhịp, chỉ theo âm lượng: chớp theo trống đã thử, gây nhức đầu.
+- Đèn đang tắt thì màn bỏ qua lệnh `D9`. Vì vậy khi tắt, đèn dịu về nấc 1 và ở lại nấc đó, để lần bật sau lên từ nấc 1.
 - Thiết bị gộp chỉ chứa tap, không thêm EVO4 vào vì sẽ lẫn kênh micro.
 
 ## Kiểm tra

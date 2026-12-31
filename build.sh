@@ -13,11 +13,11 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>HaloBeat</string>
 <key>CFBundleExecutable</key><string>halo-beat</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3</string>
+<key>CFBundleShortVersionString</key><string>0.4</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSMinimumSystemVersion</key><string>14.2</string>
 <key>LSUIElement</key><true/>
-<key>NSAudioCaptureUsageDescription</key><string>Nghe nhạc máy đang phát để nháy đèn Halo theo nhịp. Không ghi lại âm thanh.</string>
+<key>NSAudioCaptureUsageDescription</key><string>Nghe nhạc máy đang phát để đèn Halo sáng theo âm lượng. Không ghi lại âm thanh.</string>
 </dict></plist>
 P
 swiftc -O -swift-version 5 -target arm64-apple-macosx14.2 Sources/*.swift -o "$APP/Contents/MacOS/halo-beat" \
