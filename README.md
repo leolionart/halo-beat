@@ -5,6 +5,24 @@
 - **Theo màn hình** (mặc định): viền màn sáng thì đèn sáng, hình ấm hay lạnh thì đèn ấm hay lạnh theo, phần dưới sáng hơn hẳn thì bật vòng 360°. Đổi chậm từng nấc.
 - **Theo nhạc** (`beat`): nháy theo bass và nhịp trống Mac đang phát.
 
+## Build
+
+Cần Mac Apple Silicon, macOS 14.2 trở lên và Xcode Command Line Tools. Mới thử trên BenQ RD320U.
+
+`build.sh` ký app bằng chứng chỉ có tên trong biến `HALO_SIGN_ID`, mặc định là `HomeMonitor Development` (chứng chỉ trên máy tác giả). Trên máy khác, xem các chứng chỉ đang có:
+
+```bash
+security find-identity -v -p codesigning
+```
+
+rồi build với tên chứng chỉ của bạn:
+
+```bash
+HALO_SIGN_ID="Tên chứng chỉ" ./build.sh
+```
+
+Không có chứng chỉ thì dùng `HALO_SIGN_ID=- ./build.sh`. Cách này vẫn chạy, nhưng mỗi lần build lại phải xóa HaloBeat khỏi danh sách quyền của macOS rồi cấp lại.
+
 ## Dùng
 
 ```bash
@@ -27,3 +45,7 @@ Quyền cần bật cho HaloBeat tại System Settings > Privacy & Security > Sc
 - Chế độ nhạc nghe mọi âm thanh của máy, kể cả thông báo và cuộc gọi.
 - Chưa rõ màn có lưu mỗi lần đổi sáng vào bộ nhớ trong hay không; tránh để chạy cả ngày.
 - Chế độ nhạc chớp nhanh, tránh dùng gần người nhạy cảm với ánh sáng nhấp nháy.
+
+## Giấy phép
+
+[MIT](LICENSE)
