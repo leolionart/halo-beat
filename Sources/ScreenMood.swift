@@ -6,7 +6,8 @@ import ScreenCaptureKit
 /// Đổi hình trên màn thành độ sáng, nhiệt màu và vòng sáng. Mỗi lần chỉ đổi một nấc để đèn chuyển êm.
 struct ScreenMood {
     static let width = 64, height = 36
-    let neutral: Int, maxStep: Int
+    let neutral: Int
+    var maxStep: Int
     private(set) var step: Int, colour: Int, ring: Int
     private var luma = 0.0, warmth = 0.0, tilt = 0.0, started = false, ringAge = 0.0
 

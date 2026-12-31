@@ -1,12 +1,15 @@
 # halo-beat
 
-CLI Swift điều khiển đèn MoonHalo theo màn hình hoặc theo nhạc. Cách dùng: `README.md`.
+App menu bar và CLI Swift điều khiển đèn MoonHalo theo màn hình hoặc theo nhạc. Cách dùng: `README.md`.
 
 - `Sources/Halo.swift`: DDC/CI qua IOAVService (API riêng của Apple).
 - `Sources/SystemAudio.swift`: Core Audio process tap.
 - `Sources/BeatDetector.swift`: bắt nhịp và đổi thành nấc sáng.
 - `Sources/ScreenMood.swift`: lấy hình thu nhỏ (ScreenCaptureKit) và đổi thành sáng, màu, vòng.
-- `Sources/SelfTest.swift`: nhạc, hình mẫu và kiểm tra. `Sources/main.swift`: vòng lặp chính.
+- `Sources/SelfTest.swift`: nhạc, hình mẫu và kiểm tra.
+- `Sources/Engine.swift`: vòng lặp chính, giữ và trả trạng thái đèn; menu bar và CLI dùng chung.
+- `Sources/MenuBar.swift`: giao diện. `Sources/main.swift`: không có tham số thì mở menu bar, có thì chạy lệnh.
+- `scripts/make-icon.swift`: vẽ lại `Resources/AppIcon.icns`.
 
 ## Phải biết
 
@@ -14,6 +17,7 @@ CLI Swift điều khiển đèn MoonHalo theo màn hình hoặc theo nhạc. Cá
 - Không có lệnh DDC nào chỉnh từng đoạn đèn: Display Pilot 2 cũng chỉ có bật/tắt, sáng, màu, 270°/360°.
 - Trạng thái gốc lưu ở `~/Library/Application Support/halo-beat/original.json` tới khi trả đèn xong. File còn sót thì ưu tiên file, không đọc lại từ đèn.
 - App phải mở qua `open` (script `halo` đã làm) để quyền âm thanh và màn hình thuộc về HaloBeat. Thiếu quyền âm thanh thì chỉ nhận toàn số 0, không báo lỗi.
+- Trong `MenuBar.swift`, báo xong từ luồng nền phải qua `onMain`, không dùng `DispatchQueue.main`: hàng đợi đó có thể bị lệnh thoát chiếm và app treo.
 - Ký bằng chứng chỉ "HomeMonitor Development" trong keychain để quyền giữ qua các lần build. Đừng ký ad-hoc: mỗi lần build macOS sẽ coi là app khác và từ chối quyền đã cấp.
 - Thiết bị gộp chỉ chứa tap, không thêm EVO4 vào vì sẽ lẫn kênh micro.
 

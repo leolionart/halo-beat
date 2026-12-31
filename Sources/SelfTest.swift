@@ -76,6 +76,10 @@ private func moodTest() -> Bool {
     expect("màn đen: sáng \(black.0.step), màn trắng: sáng \(white.0.step)", black.0.step == 1 && white.0.step == 8)
     expect("hình ấm: màu \(warm.0.colour), trắng: \(white.0.colour), hình lạnh: \(cool.0.colour)", warm.0.colour < 5 && white.0.colour == 5 && cool.0.colour > 5)
     expect("dưới sáng: vòng 360°, trên sáng: vòng 270°", bottom.0.ring == 2 && top.0.ring == 1)
+    var capped = white.0; capped.maxStep = 4
+    for _ in 0..<10 { _ = capped.tick(dt: 0.2) }
+    var pulse = Pulse(); pulse.hit(.kick(1))
+    expect("giới hạn sáng 4 khi đang chạy: màn hình \(capped.step), nhạc \(pulse.step(bass: 1, cap: 4))", capped.step == 4 && pulse.step(bass: 1, cap: 4) == 4)
     let all = [black, white, warm, cool, bottom, top]
     expect("đổi từng nấc, hình đứng yên thì đèn đứng yên", all.allSatisfy { $0.smooth && $0.late == 0 })
     return ok

@@ -81,5 +81,5 @@ struct Pulse {
         }
     }
     mutating func decay(_ dt: Double) { value *= exp(-dt / 0.13) }
-    func step(bass: Double) -> Int { 1 + Int((9 * min(1, max(value, bass * 0.25))).rounded()) }
+    func step(bass: Double, cap: Int) -> Int { 1 + Int((Double(cap - 1) * min(1, max(value, bass * 0.25))).rounded()) }
 }

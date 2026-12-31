@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2 (2026-12-31)
+
+- App menu bar: bật tắt, chọn chế độ, chỉnh độ sáng tối đa khi đang chạy.
+- Icon app và biểu tượng trạng thái trên menu bar.
+- Tự trả đèn khi màn ngủ, chạy lại khi màn thức.
+- `--max` dùng được cho cả chế độ nhạc.
+
 ## 0.1 (2026-12-31)
 
 - Đèn MoonHalo của BenQ RD320U đổi độ sáng, nhiệt màu và vòng 270°/360° theo hình trên màn.

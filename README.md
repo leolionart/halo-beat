@@ -1,6 +1,6 @@
 # halo-beat
 
-Điều khiển đèn MoonHalo của màn BenQ RD320U. Bản thử, chưa có giao diện. Có hai chế độ:
+Điều khiển đèn MoonHalo của màn BenQ RD320U. App nằm trên thanh menu bar, kèm lệnh `./halo` cho Terminal. Có hai chế độ:
 
 - **Theo màn hình** (mặc định): viền màn sáng thì đèn sáng, hình ấm hay lạnh thì đèn ấm hay lạnh theo, phần dưới sáng hơn hẳn thì bật vòng 360°. Đổi chậm từng nấc.
 - **Theo nhạc** (`beat`): nháy theo bass và nhịp trống Mac đang phát.
@@ -23,11 +23,21 @@ HALO_SIGN_ID="Tên chứng chỉ" ./build.sh
 
 Không có chứng chỉ thì dùng `HALO_SIGN_ID=- ./build.sh`. Cách này vẫn chạy, nhưng mỗi lần build lại phải xóa HaloBeat khỏi danh sách quyền của macOS rồi cấp lại.
 
-## Dùng
+## Dùng trên menu bar
+
+Sau khi build, mở `build/HaloBeat.app`. App không có ở Dock, chỉ có biểu tượng màn hình trên menu bar: có vòng sáng bao quanh là đang bật.
+
+- **Bật đèn / Tắt đèn**: tắt thì đèn về như trước khi bật.
+- **Theo màn hình / Theo nhạc**: đổi được khi đèn đang chạy.
+- **Độ sáng tối đa**: từ nấc 2 tới 10, áp dụng cho cả hai chế độ.
+
+App nhớ lựa chọn cho lần mở sau, tự trả đèn khi màn ngủ và chạy lại khi màn thức.
+
+## Dùng bằng lệnh
 
 ```bash
 ./halo                # theo màn hình; Ctrl+C để dừng, đèn tự về như cũ
-./halo --max 5        # giới hạn độ sáng ở nấc 5 (mặc định 8, tối đa 10)
+./halo --max 5        # giới hạn độ sáng ở nấc 5 (mặc định 8, chế độ nhạc 10)
 ./halo --log          # in ra mỗi lần đèn đổi
 ./halo beat           # theo nhạc
 ./halo beat --rate 8  # tối đa 8 lệnh/giây (mặc định 15, tối đa 16)
