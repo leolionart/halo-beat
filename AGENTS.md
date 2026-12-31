@@ -1,0 +1,22 @@
+# halo-beat
+
+CLI Swift điều khiển đèn MoonHalo theo màn hình hoặc theo nhạc. Cách dùng: `README.md`.
+
+- `Sources/Halo.swift`: DDC/CI qua IOAVService (API riêng của Apple).
+- `Sources/SystemAudio.swift`: Core Audio process tap.
+- `Sources/BeatDetector.swift`: bắt nhịp và đổi thành nấc sáng.
+- `Sources/ScreenMood.swift`: lấy hình thu nhỏ (ScreenCaptureKit) và đổi thành sáng, màu, vòng.
+- `Sources/SelfTest.swift`: nhạc, hình mẫu và kiểm tra. `Sources/main.swift`: vòng lặp chính.
+
+## Phải biết
+
+- `D7`: byte cao là vòng sáng (01 = 270°, 02 = 360°), byte thấp 10 tắt / 20 bật / 30 tự động. `D9`: byte cao nhiệt màu 1-7, byte thấp độ sáng 1-10. Đọc D7 và D9 trả max `0231` và `070A`; code dựa vào đó để không ghi nhầm màn khác.
+- Không có lệnh DDC nào chỉnh từng đoạn đèn: Display Pilot 2 cũng chỉ có bật/tắt, sáng, màu, 270°/360°.
+- Trạng thái gốc lưu ở `~/Library/Application Support/halo-beat/original.json` tới khi trả đèn xong. File còn sót thì ưu tiên file, không đọc lại từ đèn.
+- App phải mở qua `open` (script `halo` đã làm) để quyền âm thanh và màn hình thuộc về HaloBeat. Thiếu quyền âm thanh thì chỉ nhận toàn số 0, không báo lỗi.
+- Ký bằng chứng chỉ "HomeMonitor Development" trong keychain để quyền giữ qua các lần build. Đừng ký ad-hoc: mỗi lần build macOS sẽ coi là app khác và từ chối quyền đã cấp.
+- Thiết bị gộp chỉ chứa tap, không thêm EVO4 vào vì sẽ lẫn kênh micro.
+
+## Kiểm tra
+
+`./build.sh && ./halo selftest`, rồi chạy `./halo --log --seconds 15` và `./halo beat --seconds 15` khi đang phát nhạc.

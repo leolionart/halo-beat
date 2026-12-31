@@ -1,0 +1,14 @@
+#!/bin/bash
+# ./halo [--max N] [--log] | ./halo beat [--rate N] | ./halo restore | ./halo selftest
+set -uo pipefail
+cd "$(dirname "$0")"
+BIN=build/HaloBeat.app/Contents/MacOS/halo-beat
+[ -x "$BIN" ] || ./build.sh || exit 1
+case "${1:-}" in selftest|restore|synth) exec "$BIN" "$@";; esac
+# Mở qua `open` để quyền âm thanh thuộc về HaloBeat, không thuộc về Terminal.
+LOG=$(mktemp -t halo-beat)
+open -n -W --stdout "$LOG" --stderr "$LOG" build/HaloBeat.app --args "$@" & OPEN=$!
+tail -n +1 -f "$LOG" & TAIL=$!
+trap 'pkill -TERM -f "HaloBeat.app/Contents/MacOS/halo-beat"' INT TERM HUP
+while kill -0 $OPEN 2>/dev/null; do wait $OPEN; done
+sleep 0.3; kill $TAIL 2>/dev/null; rm -f "$LOG"
